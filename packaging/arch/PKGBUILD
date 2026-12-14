@@ -1,4 +1,4 @@
-# Maintainer: Roastnet maintainers
+# Maintainer: Alireza Farhanian <alireza.far.dev@gmail.com>
 # The release workflow sets pkgver from the Git tag and provides the source tarball.
 pkgname=roastnet
 pkgver=0.1.0
@@ -39,4 +39,5 @@ package() {
   install -Dm644 packaging/roastnet.sysusers "$pkgdir/usr/lib/sysusers.d/roastnet.conf"
   install -Dm644 config/roastnet.example.yaml "$pkgdir/etc/roastnet/roastnet.yaml"
   install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }
