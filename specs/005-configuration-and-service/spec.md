@@ -33,11 +33,18 @@
 3. Stopping the service MUST NOT touch the firewall.
 4. The service starts before `network-pre.target`.
 
+### User Story 4 - Release packages (Priority: P3)
+
+1. **Given** a tag `v<version>` is pushed, **Then** the workflow fails if `<version>` differs from the Cargo version.
+2. **Given** matching versions, **Then** it builds a Debian package and an Arch package that install the three binaries to `/usr/bin`, the unit (binary path `/usr/bin`), the sysusers file and the example configuration as `/etc/roastnet/roastnet.yaml`, and attaches both with `SHA256SUMS` to a GitHub release.
+3. **Given** a package is installed, **Then** the service is neither enabled nor started.
+
 ## Requirements
 
 - **FR-050**: System MUST apply these defaults: `ip_check.port` 443, `ip_check.path` `/`, `interval_seconds` 60, `timeout_seconds` 5, `debounce_ms` 500, `socket` `/run/roastnet/roastnet.sock`, `state_file` `/var/lib/roastnet/state.json`, all `kill_switch.allow_*` false, `expected_ip` and `ca_file` and `socket_group` unset.
 - **FR-051**: System MUST validate as in User Stories 1 and 2 before any firewall change.
 - **FR-052**: The daemon MUST refuse to start on an invalid configuration, a foreign reserved table, a netlink socket failure, or a failed guard installation.
+- **FR-054**: Release packages MUST NOT enable or start the service.
 - **FR-053**: The service unit MUST NOT contain a firewall-changing stop command.
 
 ## Configuration Reference
@@ -65,4 +72,5 @@
 
 ### Gaps
 - **GAP-040**: The systemd unit, ambient capabilities, boot ordering and reboot with an active kill switch were not tested. Status: Accepted.
+- **GAP-042**: The release workflow and the Debian package were not run yet; the Arch package was built locally with `makepkg`. Status: Accepted.
 - **GAP-041**: Packaging (system user, group membership, enabling the service) needs user approval and was not performed. Status: Accepted.

@@ -1,0 +1,93 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        name: Tag must match the Cargo version
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          crate="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)"
+          if [ "$tag" != "$crate" ]; then
+            echo "tag $GITHUB_REF_NAME does not match Cargo.toml version $crate" >&2
+            exit 1
+          fi
+          echo "version=$crate" >> "$GITHUB_OUTPUT"
+
+  deb:
+    needs: verify
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install build dependencies
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgtk-4-dev pkg-config nftables
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deb
+      - name: Test
+        run: cargo test --locked --features gui
+      - name: Build the package
+        run: |
+          cargo build --release --locked --features gui
+          mkdir -p target/pkg
+          sed 's#/usr/local/bin#/usr/bin#' packaging/roastnetd.service > target/pkg/roastnetd.service
+          cargo deb --no-build --no-strip -o "roastnet_${{ needs.verify.outputs.version }}_amd64.deb"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb
+          path: "*.deb"
+
+  arch:
+    needs: verify
+    runs-on: ubuntu-24.04
+    container: archlinux:latest
+    steps:
+      - name: Install build dependencies
+        run: pacman -Syu --noconfirm --needed base-devel git cargo gtk4 nftables sudo
+      - uses: actions/checkout@v4
+      - name: Build the package
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          useradd -m builder
+          mkdir -p /home/builder/pkg
+          git archive --format=tar.gz --prefix="roastnet-$VERSION/" -o "/home/builder/pkg/roastnet-$VERSION.tar.gz" HEAD
+          sed "s/^pkgver=.*/pkgver=$VERSION/" packaging/arch/PKGBUILD > /home/builder/pkg/PKGBUILD
+          chown -R builder:builder /home/builder/pkg
+          cd /home/builder/pkg
+          sudo -u builder makepkg --force --noconfirm
+          cp /home/builder/pkg/*.pkg.tar.zst "$GITHUB_WORKSPACE/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arch
+          path: "*.pkg.tar.zst"
+
+  release:
+    needs: [deb, arch]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        run: cd dist && sha256sum * > SHA256SUMS
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true

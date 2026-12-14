@@ -62,6 +62,13 @@ Remove: `sudo systemctl disable --now roastnetd`, then
 `sudo nft delete table inet roastnet_guard; sudo nft delete table inet roastnet_kill` (if present).
 Stopping the service does **not** remove the tables on purpose.
 
+## Packages
+
+Pushing a tag `vX.Y.Z` (it must equal the version in `Cargo.toml`) runs `.github/workflows/release.yml`.
+It builds a `.deb` (Ubuntu 24.04 build) and an Arch `.pkg.tar.zst`, and attaches both plus `SHA256SUMS` to a GitHub release.
+The packages install the binaries to `/usr/bin`, the unit, the sysusers file and `/etc/roastnet/roastnet.yaml`.
+They do **not** enable or start the service. Edit the config first, then `sudo systemctl enable --now roastnetd`.
+
 ## Tests
 
 `tests/ns/run.sh` runs in a disposable user+network namespace and changes nothing on the host:

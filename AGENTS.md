@@ -32,7 +32,7 @@ cargo build --bins --features gui && unshare -Urnm bash tests/ns/run.sh v4   # n
 
 - `src/` library (`checker`, `config`, `daemon`, `firewall`, `monitor`, `netinfo`, `proto`, `state`) and `src/bin/` (`roastnetd`, `roastnet`, `roastnet-gui`)
 - `tests/ns/`: namespace integration test and helper servers
-- `config/`: example configuration. `packaging/`: systemd unit and sysusers file
+- `config/`: example configuration. `packaging/`: systemd unit, sysusers file, `arch/PKGBUILD`, `deb/` maintainer script. `.github/workflows/release.yml`: tag-triggered release with deb and Arch packages
 - [specs/](specs/): one directory per capability (`001`..`005`)
 
 ## Code style
