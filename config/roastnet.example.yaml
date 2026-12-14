@@ -1,0 +1,34 @@
+# Roastnet configuration. Copy to /etc/roastnet/roastnet.yaml and edit.
+# Unknown keys are rejected. `version` must be a quoted string.
+version: "1.0.0"
+
+vpn:
+  interface: wg0                 # the VPN interface. Every IP check is bound to it.
+  endpoint:                      # the VPN server. Its packets stay allowed while the kill switch is active.
+    address: "203.0.113.10"
+    port: 51820
+    protocol: udp                # udp or tcp
+
+ip_check:
+  host: "ip.example.org"         # TLS server name and HTTP Host header
+  address: "198.51.100.7"        # pinned IP of that service. Roastnet never makes a DNS lookup.
+  port: 443
+  path: "/"                      # the response body must be only the IP address
+  interval_seconds: 60           # periodic check, in addition to checks after network events
+  timeout_seconds: 5
+  # expected_ip: "203.0.113.50"  # optional: pin the baseline here (counts as your confirmation).
+  #                              # If unset, confirm the first observed IP with `roastnet confirm-baseline`.
+  # ca_file: /etc/roastnet/ca.pem  # optional extra CA certificate (PEM) for the check service
+
+monitor:
+  debounce_ms: 500               # wait this long after the last network event before checking
+
+kill_switch:                     # extra traffic allowed on non-VPN interfaces while active (all default false)
+  allow_dhcp4: false
+  allow_dhcp6: false
+  allow_ipv6_nd: false           # IPv6 neighbor discovery, DAD and MLD
+
+daemon:
+  socket: /run/roastnet/roastnet.sock
+  # socket_group: roastnet       # members of this group may use the CLI and GUI. If unset: only the daemon's user.
+  state_file: /var/lib/roastnet/state.json

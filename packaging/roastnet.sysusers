@@ -1,0 +1,3 @@
+# systemd-sysusers: creates the service user and group.
+g roastnet - -
+u roastnet - "Roastnet daemon" /var/lib/roastnet /usr/sbin/nologin
