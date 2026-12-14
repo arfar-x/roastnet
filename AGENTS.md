@@ -20,7 +20,7 @@ cargo build --release --features gui   # also the GUI (needs GTK4 development fi
 ## Testing
 
 ```bash
-cargo test                                                        # unit tests
+cargo test --locked --features gui                                           # unit tests
 cargo build --bins --features gui && unshare -Urnm bash tests/ns/run.sh v4   # namespace integration test; also run: v6
 ```
 
