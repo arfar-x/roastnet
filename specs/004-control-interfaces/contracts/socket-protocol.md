@@ -35,6 +35,7 @@ Transport: Unix stream socket. One JSON object per line (UTF-8, `\n`). Default p
 | `verification` | `ok` / `unverified` / `no_baseline` / `mismatch` |
 | `observed_ip`, `baseline_ip`, `last_error`, `firewall_error` | string or null |
 | `baseline_pinned_in_config` | bool |
+| `ip_source` | string: `https://<host><path> at <address>:<port> through <vpn interface>` (may be absent in older daemons; treated as empty) |
 | `vpn` | `{interface, exists, up, addresses[], default_routes[]}` |
 | `monitor` | `{running, events_seen, last_event, checks_run, last_check_unix}` |
 | `daemon` | `{version, pid, uid, started_unix}` |

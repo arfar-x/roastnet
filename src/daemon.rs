@@ -58,6 +58,13 @@ impl Core {
             observed_ip: m.observed.map(|i| i.to_string()),
             baseline_ip: m.baseline.map(|i| i.to_string()),
             baseline_pinned_in_config: m.baseline_pinned,
+            ip_source: format!(
+                "https://{}{} at {} through {}",
+                self.cfg.ip_check.host,
+                self.cfg.ip_check.path,
+                std::net::SocketAddr::new(self.cfg.ip_check.address, self.cfg.ip_check.port),
+                self.cfg.vpn.interface
+            ),
             last_error: m.last_error.clone(),
             firewall_error: self.fw_error.clone(),
             vpn: VpnInfo {

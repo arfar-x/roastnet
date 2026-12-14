@@ -7,6 +7,7 @@ Kill switch : <ACTIVE | inactive | ACTIVE REQUESTED, BUT KERNEL TABLE IS MISSING
 Verification: <OK | UNVERIFIED | NO_BASELINE | MISMATCH>
 Observed IP : <ip | ->
 Baseline IP : <ip | not confirmed>[ (pinned in config)]
+IP source   : <text | ->
 Last error  : <text>                  (only if present)
 Firewall err: <text>                  (only if present)
 VPN         : <iface> exists=<bool> up=<bool>

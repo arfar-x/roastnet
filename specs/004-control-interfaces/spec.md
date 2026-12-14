@@ -26,8 +26,18 @@
 
 1. **Given** a client sends `subscribe`, **Then** it gets the current status, then one reply line per published event until it disconnects.
 2. Published event kinds: `network`, `check`, `unverified`, `kill_activated`, `kill_deactivated`, `kill_restored`, `kill_adopted`, `baseline_confirmed`, `monitor_stopped`.
-3. The GUI shows recent events, sends a desktop notification for important events, and enables buttons by state: Activate kill switch, Deactivate, Accept new IP and deactivate, Confirm baseline IP.
+3. The GUI sends a desktop notification for `kill_activated`, `ip_changed` and `unverified` events.
 4. The GUI contains no network or firewall logic.
+
+### User Story 5 - GUI layout (Priority: P2)
+
+1. **Given** the GUI is open, **Then** the main page shows: the title, a status line (`Secured`, `Unverified`, `No baseline yet`, `Exit IP changed`, `Kill switch ACTIVE`, or `Daemon not reachable`) colored good/warning/bad, a round kill-switch button, a note line, the card `CURRENT EXIT IP`, the card `KILL SWITCH LOCKED ON`, and the list `RECENT EVENTS`.
+2. The round button reads `ACTIVATE` when the kill switch is inactive and `DEACTIVATE` when active; it sends `activate` or a plain `deactivate`. A refusal is shown in the note line as `Action refused: <message>`.
+3. The `CURRENT EXIT IP` card shows the observed IP (`unknown` if none). Its tooltip shows `Source: <ip_source>` and that the check goes only through the VPN interface.
+4. The `KILL SWITCH LOCKED ON` card shows the baseline (`not confirmed` if none) and the tag `pinned in config` when pinned. Its tooltip says the kill switch activates when the exit IP differs.
+5. Buttons: `Lock on this IP` (enabled only with `NO_BASELINE`, an observed IP and no pinned baseline), `Accept new IP` (enabled only while active, with an observed IP and no pinned baseline), `Check now` (sends `recheck`). The round button is disabled and the other two are disabled when the daemon is not reachable.
+6. The events list shows the newest first, each row with local time `HH:MM:SS`, a colored dot and the message; the kind is the tooltip; at most 30 events are kept.
+7. A `Details` button opens a second page with the full status text; `Back` returns.
 
 ### User Story 4 - Protect the socket (Priority: P1)
 
@@ -41,6 +51,7 @@
 ## Requirements
 
 - **FR-040**: System MUST implement the protocol in [contracts/socket-protocol.md](contracts/socket-protocol.md).
+- **FR-045**: The status object MUST carry `ip_source` and the status text MUST show it on the line `IP source`.
 - **FR-041**: CLI and GUI MUST show the same status text from one shared function.
 - **FR-042**: System MUST execute state-changing commands one at a time in the engine thread.
 - **FR-043**: Socket permissions MUST be owner-only unless a group is configured.

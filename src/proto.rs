@@ -112,6 +112,9 @@ pub struct Status {
     pub observed_ip: Option<String>,
     pub baseline_ip: Option<String>,
     pub baseline_pinned_in_config: bool,
+    /// Where the observed IP comes from: check service, address and the VPN interface used.
+    #[serde(default)]
+    pub ip_source: String,
     pub last_error: Option<String>,
     pub firewall_error: Option<String>,
     pub vpn: VpnInfo,
@@ -133,6 +136,7 @@ pub fn format_status(s: &Status) -> String {
     o += &format!("Observed IP : {}\n", s.observed_ip.as_deref().unwrap_or("-"));
     let pin = if s.baseline_pinned_in_config { " (pinned in config)" } else { "" };
     o += &format!("Baseline IP : {}{pin}\n", s.baseline_ip.as_deref().unwrap_or("not confirmed"));
+    o += &format!("IP source   : {}\n", if s.ip_source.is_empty() { "-" } else { &s.ip_source });
     if let Some(e) = &s.last_error {
         o += &format!("Last error  : {e}\n");
     }
