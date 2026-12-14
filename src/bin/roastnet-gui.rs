@@ -41,6 +41,8 @@ window.roastnet label.card-title { color: #9a95c9; font-size: 11px; font-weight:
 .event-row { padding: 4px 0; }
 .dot { font-size: 12px; }
 window.roastnet label.key { color: #9a95c9; }
+tooltip, tooltip.background, tooltip.background > box, tooltip > box { background-image: none; background-color: #241d55; border: 1px solid #3a3190; border-radius: 10px; box-shadow: none; }
+tooltip label, window.roastnet tooltip label { color: #eceaff; padding: 2px 4px; }
 ";
 
 enum Update {
