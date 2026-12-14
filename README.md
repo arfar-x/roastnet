@@ -9,6 +9,29 @@ observed exit IP differs from the baseline you confirmed.
 
 The CLI and the GUI use the same socket and the same text view. They contain no network or firewall logic.
 
+The daemon runs a state machine on every check. A valid IP that differs from the baseline
+activates the kill switch; a failed check never does, and only `deactivate` releases it.
+
+```mermaid
+stateDiagram-v2
+    [*] --> UNVERIFIED : start (no check has run yet)
+    UNVERIFIED --> UNVERIFIED : check fails (timeout, bad response, tunnel down)
+    UNVERIFIED --> NO_BASELINE : check OK, no baseline set
+    UNVERIFIED --> OK : check OK, IP = baseline
+    UNVERIFIED --> MISMATCH : check OK, IP != baseline
+    NO_BASELINE --> NO_BASELINE : check OK (first IP is never trusted)
+    NO_BASELINE --> UNVERIFIED : check fails
+    NO_BASELINE --> OK : confirm-baseline IP
+    OK --> OK : check OK, IP = baseline
+    OK --> UNVERIFIED : check fails
+    OK --> MISMATCH : check OK, IP != baseline
+    MISMATCH --> MISMATCH : check OK, IP still different
+    MISMATCH --> OK : check OK, IP = baseline
+    MISMATCH --> UNVERIFIED : check fails
+    note right of MISMATCH : Entering this state activates the kill switch (roastnet_kill). A failed check never activates it.
+    note right of OK : The kill switch stays active in every state until you deactivate it.
+```
+
 ## What it does (and does not do)
 
 - It monitors the **VPN exit IP**, seen through the VPN tunnel. It does **not** see your ISP or router IP.
